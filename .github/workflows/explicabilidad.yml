@@ -1,0 +1,22 @@
+name: Explicabilidad y monitoreo
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Actualizar datos reales"]
+    types: [completed]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  validar-transparencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar contrato de transparencia
+        run: python -c "import json; d=json.load(open('investing_ai_transparencia.json',encoding='utf-8')); assert d['contrato'].startswith('investing-ai-transparencia/'); assert d.get('fichas'); print('Contrato válido:', len(d['fichas']), 'fichas')"
+      - name: Publicar tablero estático
+        run: test -f 09_Tablero_Transparencia_InvestingAI.html
